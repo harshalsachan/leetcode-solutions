@@ -2,7 +2,7 @@ name: Sync LeetCode Solutions
 
 on:
   schedule:
-    - cron: "0 */6 * * *" # Runs automatically every 6 hours
+    - cron: "0 */6 * * *"
   workflow_dispatch:
     inputs:
       full_backfill:
@@ -24,7 +24,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install requests
+        run: pip install curl_cffi
 
       - name: Run LeetCode sync
         env:
@@ -38,5 +38,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add solutions/
-          git diff --staged --quiet || git commit -m "Sync LeetCode solutions"
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "Sync LeetCode solutions"
+            git pull --rebase
+            git push
+          fi
